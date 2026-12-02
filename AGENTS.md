@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Claude Code と Codex の共通ルールです。両方のAIがこのファイルを読みます。
+Claude Code、Codex、Cursor、Gemini CLI の共通ルールです。どのAIもこのファイルを読みます(Claude Code は `CLAUDE.md`、Gemini CLI は `.gemini/settings.json` から読み込む)。
 
 ## モード: 実戦開発
 
@@ -37,7 +37,7 @@ Claude Code と Codex の共通ルールです。両方のAIがこのファイ�
 
 - 1つの作業につき1つのブランチ。`main` に直接pushしない(例外: 毎日の自動更新で、オーナーが `RADAR_PUBLISH_MODE=direct` にしたときの `data/` のコミット)
 - 変更はPRで出し、オーナーがマージする
-- Claude Code と Codex が同じブランチを同時に編集しない
+- 1つのブランチを同時に編集するのは1つのAIだけ(Claude Code、Codex、Cursor、Gemini CLI のどれか)
 - コードにはテストをつける。pushの前に `python -m unittest` を通す
 - テストは外部のネットワークやAPIに依存させない(固定のデータを使う)
 - `data/seeds.json` は手で書き換えない。`python -m seedradar merge` で作る
