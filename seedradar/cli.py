@@ -131,6 +131,20 @@ def _set_output(name: str, value: str) -> None:
             f.write(f"{name}={value}\n")
 
 
+_MD_SPECIAL = set("\\`*_[]()<>|#@!~")
+
+
+def _md_cell(text: str, limit: int | None = None) -> str:
+    """Make outside text (paper titles, model output) safe for one Markdown table cell.
+
+    Escapes characters that would form links, HTML, emphasis, table breaks or @mentions.
+    """
+    text = " ".join(text.split())
+    if limit is not None:
+        text = text[:limit]
+    return "".join("\\" + c if c in _MD_SPECIAL else c for c in text)
+
+
 def build_summary(day: str, papers: list[dict], analysis: dict, failures: list[str], merged: dict | None) -> str:
     analyzed = {p["arxiv_id"]: p for p in analysis["papers"]}
     lines = [f"## Seed Radar daily update {day}", ""]
@@ -147,10 +161,10 @@ def build_summary(day: str, papers: list[dict], analysis: dict, failures: list[s
             if entry is None:
                 continue
             total = sum(entry["scores"].values())
-            seed = entry["business_seeds"][0]["title"]["en"] if entry["business_seeds"] else "(no seed)"
-            title = paper["title"].replace("|", "/")[:80]
+            seed = _md_cell(entry["business_seeds"][0]["title"]["en"]) if entry["business_seeds"] else "(no seed)"
+            title = _md_cell(paper["title"], 80)
             rows.append((total, f"| {total} | {', '.join(paper['fields'])} | "
-                                f"[{title}]({paper['abs_url']}) | {seed.replace('|', '/')} |"))
+                                f"[{title}]({paper['abs_url']}) | {seed} |"))
         lines += [row for _, row in sorted(rows, key=lambda r: -r[0])]
     if failures:
         lines += ["", "### Not analyzed (retried on the next run)", ""] + [f"- {f}" for f in failures]
